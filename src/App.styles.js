@@ -340,7 +340,7 @@ export const ChartCategoryName = styled.span`
   display: block;
 `;
 
-// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ (ИСПРАВЛЕННЫЕ) ---
+// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ (ИСПРАВЛЕННЫЕ)  --
 export const AuthContainer = styled.div`
   min-height: 100vh;
   display: flex;
