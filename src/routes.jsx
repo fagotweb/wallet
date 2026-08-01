@@ -9,7 +9,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/expenses" element={<ExpensesPage />} />
+      <Route path="/" element={<ExpensesPage />} />
       <Route path="/analysis" element={<AnalysisPage />} />      
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
