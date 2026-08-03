@@ -1,16 +1,76 @@
-# React + Vite
+markdown
+# Skypro.Wallet — Трекер личных расходов
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-приложение для контроля личных финансов, позволяющее вести учет расходов по категориям, анализировать траты и добавлять новые операции в реальном времени.
 
-Currently, two official plugins are available:
+## Управление проектом
+Для координации работы мы используем таск-трекер Kaiten. 
+* **[Ссылка на нашу доску задач Kaiten](https://fagotweb.kaiten.ru/space/822786/boards)**
+* **Оценка задач:** Сложность всех задач оценивается по методу «майки» (S — легкая/быстрая, M — средняя, L — сложная/объемная). Оценка фиксируется в названии карточки (например, *[M] Верстка формы*).
+* **Критерии завершенности (DoD):** Задача считается выполненной, если код проверен линтером, успешно прошел Code Review и влит в ветку main.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Все задачи структурированы по экранам (Страница расходов, Аналитика) и разбиты на функциональные блоки.
 
-## React Compiler
+## Стек технологий
+* **React** (Функциональные компоненты, Хуки)
+* **React Router DOM** — маршрутизация (страницы «Мои расходы» и «Анализ расходов»)
+* **Axios** — отправка HTTP-запросов и работа с API
+* **Vite** — сборщик проекта
+* **ESLint & Prettier** — инструменты для проверки и форматирования кода
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠 Разработка и тестирование экранов
 
-## Expanding the ESLint configuration
+Так как в приложении настроена маршрутизация, при первом запуске вы попадете на страницу авторизации. Чтобы посмотреть и протестировать верстку других экранов:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Прямой переход через URL:** Вы можете вручную переходить на нужные страницы, изменяя адрес в строке браузера:
+* Главная страница (Расходы): `http://localhost:5173/`
+* **Страница аналитики:** `http://localhost:5173/analysis`
+* **Страница авторизации (Вход):** `http://localhost:5173/login`
+* **Страница регистрации:** `http://localhost:5173/register`
+2. **Временный тестовый доступ:** Если роутер принудительно перенаправляет (редиректит) вас обратно на `/login`, откройте файл `src/App.jsx` (или файл, где настроены маршруты) и временно отключите проверку авторизации на период верстки.
+
+## Быстрый старт (Локальный запуск)
+
+Выполните эти команды по очереди в вашем терминале:
+
+1. **Клонируйте репозиторий:**
+   ```bash
+   git clone https://github.com/fagotweb/wallet
+   ```
+
+2. **Перейдите в папку проекта:**
+   ```bash
+   cd wallet
+   ```
+
+3. **Установите зависимости:**
+   ```bash
+   npm install
+   ```
+
+4. **Запустите проект в режиме разработки:**
+   ```bash
+   npm run dev
+   ```
+   *Приложение откроется по адресу `http://localhost:5173/`*
+
+## Качество кода (Линтеры)
+
+В проекте настроена совместная работа **ESLint** и **Prettier** через `eslint-config-prettier`. Перед созданием Pull Request (PR) обязательно проверяйте код:
+
+* **Проверить код на ошибки:**
+  ```bash
+  npm run lint
+  ```
+* **Автоматически исправить стиль кода во всем проекте:**
+  ```bash
+  npm run format
+  ```
+
+## Правила работы в команде (Git Workflow)
+
+1. Запрещено пушить изменения напрямую в ветку `main`.
+2. Каждую задачу делаем в отдельной ветке: `git checkout -b feature/название-фичи`.
+3. После завершения работы создаем Pull Request и отправляем коллегам на Code Review.
+Используйте код с осторожностью.
+

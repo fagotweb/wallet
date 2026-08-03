@@ -99,7 +99,7 @@ export const AnalysisGrid = styled(ContentGrid)`
   width: 100%;
   align-items: start;
 
-  @media (min-width: 1024px) {    
+  @media (min-width: 1024px) {
     grid-template-columns: 360px 1fr;
   }
 `;
@@ -112,7 +112,7 @@ export const Card = styled.div`
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   width: 100%;
   display: flex;
-  flex-direction: column;  
+  flex-direction: column;
 `;
 
 export const AnalysisCard = styled(Card)`
@@ -165,7 +165,7 @@ export const Form = styled.form`
   width: 100%;
   margin: 0;
   padding: 0;
-& > div + div {
+  & > div + div {
     margin-top: 12px;
   }
   & > button {
@@ -194,8 +194,8 @@ export const Input = styled.input`
   background-color: #ffffff;
   box-sizing: border-box;
   margin: 0;
-  font-family: 'Montserrat', sans-serif;
-  
+  font-family: "Montserrat", sans-serif;
+
   &:focus {
     outline: none;
     border-color: #6b21a8;
@@ -227,7 +227,7 @@ export const CategoryButton = styled.button`
   }
 `;
 export const SubmitButton = styled.button`
-   width: 100%;
+  width: 100%;
   height: 48px;
   background-color: #6b21a8;
   color: #ffffff;
@@ -238,10 +238,12 @@ export const SubmitButton = styled.button`
   cursor: pointer;
   margin: 0;
   padding: 0;
-  font-family: 'Montserrat', sans-serif;
+  font-family: "Montserrat", sans-serif;
   transition: background-color 0.2s ease;
-  
-  &:hover { background-color: #581c87; }
+
+  &:hover {
+    background-color: #581c87;
+  }
 `;
 
 // --- СТИЛИ КАЛЕНДАРЯ ---
@@ -279,7 +281,7 @@ export const CalendarCell = styled.button`
   font-size: 11px;
   font-weight: ${(props) => (props.$active ? "600" : "500")};
   cursor: pointer;
-  padding: 0; 
+  padding: 0;
   &:hover {
     background: #f3f4f6;
   }
@@ -340,14 +342,14 @@ export const ChartCategoryName = styled.span`
   display: block;
 `;
 
-// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ (ИСПРАВЛЕННЫЕ) ---
+// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ (ИСПРАВЛЕННЫЕ)  --
 export const AuthContainer = styled.div`
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: #f9fafb;
-  font-family: 'Montserrat', sans-serif;
+  font-family: "Montserrat", sans-serif;
   padding: 20px;
 `;
 
@@ -392,7 +394,9 @@ export const AuthLink = styled.button`
   padding: 0;
   display: inline-block;
   margin: 0 auto;
-  font-family: 'Montserrat', sans-serif;
+  font-family: "Montserrat", sans-serif;
 
-  &:hover { color: #581c87; }
+  &:hover {
+    color: #581c87;
+  }
 `;
