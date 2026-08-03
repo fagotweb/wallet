@@ -186,19 +186,21 @@ export const Label = styled.label`
 `;
 export const Input = styled.input`
   width: 100%;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid ${props => props.$isError ? '#ef4444' : '#d1d5db'};
+  background-color: ${props => props.$isError ? '#fef2f2' : '#ffffff'};
+  font-family: 'Montserrat', sans-serif;
   font-size: 14px;
-  background-color: #ffffff;
   box-sizing: border-box;
-  margin: 0;
-  font-family: "Montserrat", sans-serif;
+  outline: none;
+
+  &::placeholder {
+    color: #9ca3af;
+  }
 
   &:focus {
-    outline: none;
-    border-color: #6b21a8;
+    border-color: ${props => props.$isError ? '#ef4444' : '#6b21a8'};
   }
 `;
 export const CategoryGrid = styled.div`
@@ -228,21 +230,19 @@ export const CategoryButton = styled.button`
 `;
 export const SubmitButton = styled.button`
   width: 100%;
-  height: 48px;
-  background-color: #6b21a8;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  background-color: ${props => props.disabled ? '#9ca3af' : '#6b21a8'};
   color: #ffffff;
   font-size: 14px;
-  font-weight: 500;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  margin: 0;
-  padding: 0;
-  font-family: "Montserrat", sans-serif;
-  transition: background-color 0.2s ease;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  transition: background-color 0.2s;
 
   &:hover {
-    background-color: #581c87;
+    background-color: ${props => props.disabled ? '#9ca3af' : '#581c87'};
   }
 `;
 
@@ -319,10 +319,16 @@ export const ChartColumnWrapper = styled.div`
 `;
 
 export const ChartBar = styled.div`
-  width: 94px;
+  width: 100%;
+  max-width: 94px;
+  background-color: ${props => props.$bgColor || '#6b21a8'};
+  height: ${props => props.$height || '4%'};
   border-radius: 8px;
   position: relative;
-  transition: height 0.3s ease;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transition: height 0.3s ease-in-out;
 `;
 
 export const ChartBarLabel = styled.span`
@@ -399,4 +405,12 @@ export const AuthLink = styled.button`
   &:hover {
     color: #581c87;
   }
+`;
+
+export const ErrorMessage = styled.div`
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 8px;
+  text-align: left;
+  line-height: 1.4;
 `;

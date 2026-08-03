@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getTransactions, createTransaction, deleteTransaction } from '../services/transactions';
 import * as S from '../App.styles';
 
 import bagIcon from '../assets/bag.svg';
@@ -9,17 +10,41 @@ import teacherIcon from '../assets/teacher.svg';
 import vectorIcon from '../assets/Vector.svg';
 import trashIcon from '../assets/baggray.svg';
 
+// Карта перевода категорий для бэкенда
+const CATEGORY_MAP = {
+  'Еда': 'food',
+  'Транспорт': 'transport',
+  'Жилье': 'housing',
+  'Развлечения': 'entertainment',
+  'Образование': 'education',
+  'Другое': 'other'
+};
+
+// Обратная карта для вывода в таблице
+const REVERSE_CATEGORY_MAP = {
+  'food': 'Еда',
+  'transport': 'Транспорт',
+  'housing': 'Жилье',
+  'entertainment': 'Развлечения',
+  'education': 'Образование',
+  'other': 'Другое'
+};
+
 export default function ExpensesPage() {
+  // Динамический стейт для транзакций с бэкенда
+  const [transactions, setTransactions] = useState([]);
+  
+  // Стейты формы
   const [activeCategory, setActiveCategory] = useState('Еда');
+  const [description, setDescription] = useState('');
+  const [date, setDate] = useState('');
+  const [amount, setAmount] = useState('');
 
-  const expenses = [
-    { id: 1, desc: 'Пятерочка', cat: 'Еда', date: '03.07.2024', sum: '3 500 ₽' },
-    { id: 2, desc: 'Яндекс Такси', cat: 'Транспорт', date: '03.07.2024', sum: '730 ₽' },
-    { id: 3, desc: 'Аптека Вита', cat: 'Другое', date: '03.07.2024', sum: '1 200 ₽' },
-    { id: 4, desc: 'Бургер Кинг', cat: 'Еда', date: '03.07.2024', sum: '950 ₽' },
-    { id: 5, desc: 'Деливери', cat: 'Еда', date: '02.07.2024', sum: '1 320 ₽' },
-  ];
+  // Индикаторы загрузки и ошибок
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
+  // Список категорий для кнопок
   const categories = [
     { name: 'Еда', icon: <img src={bagIcon} alt="" /> },
     { name: 'Транспорт', icon: <img src={carIcon} alt="" /> },
@@ -29,11 +54,81 @@ export default function ExpensesPage() {
     { name: 'Другое', icon: <img src={vectorIcon} alt="" /> },
   ];
 
+  // 1. Загрузка списка транзакций при открытии страницы
+  const loadTransactions = async () => {
+    try {
+      setIsLoading(true);
+      const data = await getTransactions();
+      setTransactions(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTransactions();
+  }, []);
+
+  // 2. Добавление новой транзакции
+  const handleAddTransaction = async (e) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!description.trim() || !amount.trim() || !date.trim()) {
+      alert('Пожалуйста, заполните все поля формы');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      
+      // Отправляем трансакцию на бэкенд, переводя категорию на английский
+      await createTransaction({
+        description,
+        amount: Number(amount),
+        category: CATEGORY_MAP[activeCategory],
+        date
+      });
+
+      // Сбрасываем форму
+      setDescription('');
+      setAmount('');
+      setDate('');
+      setActiveCategory('Еда');
+
+      // Перезагружаем список, чтобы увидеть новую запись
+      await loadTransactions();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 3. Удаление транзакции
+  const handleDelete = async (id) => {
+    if (!window.confirm('Вы уверены, что хотите удалить эту транзакцию?')) return;
+    
+    try {
+      setIsLoading(true);
+      await deleteTransaction(id);
+      await loadTransactions(); // Обновляем таблицу
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <>
       <S.Title>Мои расходы</S.Title>
       
-      <S.ContentGrid>
+      {error && <div style={{ color: '#ef4444', marginBottom: '16px' }}>Ошибка: {error}</div>}
+
+      <S.ContentGrid style={{ opacity: isLoading ? 0.7 : 1, pointerEvents: isLoading ? 'none' : 'auto' }}>
         {/* Таблица расходов */}
         <S.Card>
           <S.CardTitle>Таблица расходов</S.CardTitle>
@@ -49,17 +144,29 @@ export default function ExpensesPage() {
                 </tr>
               </thead>
               <tbody>
-                {expenses.map((item) => (
-                  <tr key={item.id}>
-                    <S.Td $medium>{item.desc}</S.Td>
-                    <S.Td $muted>{item.cat}</S.Td>
-                    <S.Td $muted>{item.date}</S.Td>
-                    <S.Td $bold>{item.sum}</S.Td>
-                    <S.Td style={{ textAlign: 'right' }}>
-                      <S.DeleteButton><img src={trashIcon} alt="Удалить" style={{ width: '16px' }} /></S.DeleteButton>
+                {transactions.length === 0 ? (
+                  <tr>
+                    <S.Td colSpan="5" style={{ textAlign: 'center', color: '#9ca3af' }}>
+                      Список транзакций пуст. Добавьте первый расход!
                     </S.Td>
                   </tr>
-                ))}
+                ) : (
+                  transactions.map((item) => (
+                    <tr key={item.id}>
+                      <S.Td $medium>{item.description}</S.Td>
+                      <S.Td $muted>{REVERSE_CATEGORY_MAP[item.category] || item.category}</S.Td>
+                      <S.Td $muted>{item.date}</S.Td>
+                      <S.Td $bold style={{ color: item.amount < 0 ? '#111827' : '#10b981' }}>
+                        {item.amount.toLocaleString()} ₽
+                      </S.Td>
+                      <S.Td style={{ textAlign: 'right' }}>
+                        <S.DeleteButton onClick={() => handleDelete(item.id)}>
+                          <img src={trashIcon} alt="Удалить" style={{ width: '16px' }} />
+                        </S.DeleteButton>
+                      </S.Td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </S.Table>
           </S.TableWrapper>
@@ -68,10 +175,15 @@ export default function ExpensesPage() {
         {/* Форма нового расхода */}
         <S.Card>
           <S.CardTitle>Новый расход</S.CardTitle>
-          <S.Form onSubmit={(e) => e.preventDefault()}>
+          <S.Form onSubmit={handleAddTransaction}>
             <S.FormGroup>
               <S.Label>Описание</S.Label>
-              <S.Input type="text" placeholder="Введите описание" />
+              <S.Input 
+                type="text" 
+                placeholder="Введите описание" 
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
             </S.FormGroup>
 
             <S.FormGroup>
@@ -93,15 +205,27 @@ export default function ExpensesPage() {
 
             <S.FormGroup>
               <S.Label>Дата</S.Label>
-              <S.Input type="text" placeholder="Введите дату" />
+              <S.Input 
+                type="text" 
+                placeholder="Например, 6-1-2026" 
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
             </S.FormGroup>
 
             <S.FormGroup>
               <S.Label>Сумма</S.Label>
-              <S.Input type="text" placeholder="Введите сумму" />
+              <S.Input 
+                type="number" 
+                placeholder="Введите сумму (например, 500)" 
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
             </S.FormGroup>
 
-            <S.SubmitButton type="submit">Добавить новый расход</S.SubmitButton>
+            <S.SubmitButton type="submit" disabled={isLoading}>
+              {isLoading ? 'Добавление...' : 'Добавить новый расход'}
+            </S.SubmitButton>
           </S.Form>
         </S.Card>
       </S.ContentGrid>
