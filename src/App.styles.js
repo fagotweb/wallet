@@ -91,7 +91,6 @@ export const ContentGrid = styled.div`
   }
 `;
 
-/* Сетка для страницы Анализа*/
 export const AnalysisGrid = styled(ContentGrid)`
   display: grid;
   grid-template-columns: 1fr;
@@ -100,7 +99,7 @@ export const AnalysisGrid = styled(ContentGrid)`
   align-items: start;
 
   @media (min-width: 1024px) {
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 379px 1fr;
   }
 `;
 
@@ -117,25 +116,41 @@ export const Card = styled.div`
 
 export const AnalysisCard = styled(Card)`
   height: 540px;
+  padding: 32px 24px;
+  box-sizing: border-box;
 `;
 
 export const CardTitle = styled.h2`
   font-size: 24px;
   font-weight: 700;
   margin-bottom: 24px;
+  padding-left: 26px;
 `;
 
 // --- СТИЛИ ТАБЛИЦЫ И ФОРМЫ ---
 export const TableWrapper = styled.div`
   overflow-x: auto;
-  max-height: 500px;
-  overflow-y: auto;
+  max-height: 430px;
+  padding-right: 4px;
+
+  &::-webkit-scrollbar {
+    width: 4px; 
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #D9D9D9;
+    border-radius: 10px;
+  }
 `;
+
 export const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 `;
+
 export const Th = styled.th`
   color: #9ca3af;
   font-weight: 400;
@@ -143,6 +158,7 @@ export const Th = styled.th`
   border-bottom: 1px solid #f3f4f6;
   text-align: left;
 `;
+
 export const Td = styled.td`
   padding: 14px 0;
   border-bottom: 1px solid #f9fafb;
@@ -150,6 +166,7 @@ export const Td = styled.td`
   font-weight: ${(props) =>
     props.$bold ? "600" : props.$medium ? "500" : "400"};
 `;
+
 export const DeleteButton = styled.button`
   background: none;
   border: none;
@@ -159,6 +176,7 @@ export const DeleteButton = styled.button`
     color: #ef4444;
   }
 `;
+
 export const Form = styled.form`
   display: flex;
   flex-direction: column;
@@ -172,6 +190,7 @@ export const Form = styled.form`
     margin-top: 24px;
   }
 `;
+
 export const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
@@ -179,36 +198,57 @@ export const FormGroup = styled.div`
   margin: 0;
   padding: 0;
 `;
+
 export const Label = styled.label`
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
 `;
+
 export const Input = styled.input`
   width: 100%;
   padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid ${props => props.$isError ? '#ef4444' : '#d1d5db'};
-  background-color: ${props => props.$isError ? '#fef2f2' : '#ffffff'};
-  font-family: 'Montserrat', sans-serif;
+  border-radius: 12px;
+  border: 1px solid ${(props) => (props.$isError ? "#EF4444" : "#D1D5DB")};
+  background-color: ${(props) => (props.$isError ? "#FEF2F2" : "#FFFFFF")};
+  color: #111827;
+  font-family: "Montserrat", sans-serif;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
+  transition: all 0.2s ease;
 
   &::placeholder {
     color: #9ca3af;
   }
 
   &:focus {
-    border-color: ${props => props.$isError ? '#ef4444' : '#6b21a8'};
+    border-color: ${(props) => (props.$isError ? "#EF4444" : "#C084FC")};
+    background-color: ${(props) => (props.$isError ? "#FEF2F2" : "#FAF5FF")};
   }
 `;
+
+/* Сообщение об ошибке под конкретным инпутом */
+export const FieldError = styled.span`
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 4px;
+`;
+
 export const CategoryGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid ${(props) => (props.$isError ? "#EF4444" : "transparent")};
+  background-color: ${(props) => (props.$isError ? "#FEF2F2" : "transparent")};
 `;
+
 export const CategoryButton = styled.button`
   display: flex;
   align-items: center;
@@ -228,62 +268,105 @@ export const CategoryButton = styled.button`
     flex-shrink: 0;
   }
 `;
+
 export const SubmitButton = styled.button`
   width: 100%;
   padding: 14px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: none;
-  background-color: ${props => props.disabled ? '#9ca3af' : '#6b21a8'};
+  background-color: ${(props) => (props.disabled ? "#9CA3AF" : "#6B21A8")};
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
-  font-family: 'Montserrat', sans-serif;
-  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  font-family: "Montserrat", sans-serif;
+  cursor: ${(props) => (props.disabled ? "not-allowed" : "pointer")};
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: ${props => props.disabled ? '#9ca3af' : '#581c87'};
+    background-color: ${(props) => (props.disabled ? "#9CA3AF" : "#581C87")};
   }
+`;
+
+/* Динамическая красная звёздочка ошибки */
+export const ErrorStar = styled.span`
+  color: #ef4444;
+  margin-left: 4px;
+  font-weight: bold;
 `;
 
 // --- СТИЛИ КАЛЕНДАРЯ ---
 export const CalendarDaysHeader = styled.div`
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, 40px);
+  gap: 5px;
+  justify-content: center;
   text-align: center;
   color: #9ca3af;
   font-size: 11px;
-  margin-bottom: 8px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  text-transform: lowercase;
 `;
 
 export const CalendarMonthTitle = styled.h3`
   font-size: 13px;
   font-weight: 700;
-  margin: 10px 0 8px 0;
+  color: #111827;
+  padding-left: 26px;
+  margin: 16px 0 12px 0;
 `;
 
 export const CalendarGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(7, 40px);
+  grid-auto-rows: 40px;
+  gap: 8px 5px;
+  justify-content: center;
+`;
+
+export const CalendarScrollContainer = styled.div`
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+
+  /* Убираем боковой скролл, если он случайно вылезает */
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #d9d9d9;
+    border-radius: 10px;
+  }
 `;
 
 export const CalendarCell = styled.button`
-  background: ${(props) => (props.$active ? "#faf5ff" : "none")};
-  border: ${(props) => (props.$active ? "1px solid #6b21a8" : "none")};
-  color: ${(props) =>
-    props.$active ? "#6b21a8" : props.$muted ? "#d1d5db" : "#111827"};
+  background: ${(props) => (props.$active ? "#F5EFFF" : "#F4F5F6")};
+  border: ${(props) => (props.$active ? "1px solid #C084FC" : "none")};
+  color: ${(props) => (props.$active ? "#6B21A8" : "#111827")};
+
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  aspect-ratio: 1;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
+  font-family: inherit;
   font-size: 11px;
   font-weight: ${(props) => (props.$active ? "600" : "500")};
   cursor: pointer;
   padding: 0;
+  box-sizing: border-box;
+  transition: background-color 0.1s ease;
+
   &:hover {
-    background: #f3f4f6;
+    background: ${(props) => (props.$active ? "#F5EFFF" : "#E5E7EB")};
   }
 `;
 // --- СТИЛИ ГРАФИКА ---
@@ -321,8 +404,8 @@ export const ChartColumnWrapper = styled.div`
 export const ChartBar = styled.div`
   width: 100%;
   max-width: 94px;
-  background-color: ${props => props.$bgColor || '#6b21a8'};
-  height: ${props => props.$height || '4%'};
+  background-color: ${(props) => props.$bgColor || "#6b21a8"};
+  height: ${(props) => props.$height || "4%"};
   border-radius: 8px;
   position: relative;
   display: flex;
@@ -407,10 +490,72 @@ export const AuthLink = styled.button`
   }
 `;
 
+/* Общий блок сообщения об ошибке от API сервера */
 export const ErrorMessage = styled.div`
   color: #ef4444;
   font-size: 12px;
-  margin-top: 8px;
+  font-weight: 500;
+  margin-top: 12px;
   text-align: left;
   line-height: 1.4;
+`;
+
+// --- СТИЛИ МОДАЛЬНОГО ОКНА ---
+export const ModalBackdrop = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+`;
+
+export const ModalBox = styled.div`
+  background-color: #ffffff;
+  border-radius: 24px;
+  padding: 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+`;
+
+export const ModalTitle = styled.h3`
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+`;
+
+export const ModalActions = styled.div`
+  display: flex;
+  gap: 12px;
+  width: 100%;
+`;
+
+export const ModalButton = styled.button`
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: "Montserrat", sans-serif;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s;
+
+  /* Стили для кнопки удаления (основная) */
+  background-color: ${(props) => (props.$danger ? "#ef4444" : "#f3f4f6")};
+  color: ${(props) => (props.$danger ? "#ffffff" : "#374151")};
+
+  &:hover {
+    background-color: ${(props) => (props.$danger ? "#dc2626" : "#e5e7eb")};
+  }
 `;

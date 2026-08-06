@@ -6,33 +6,29 @@ import * as S from '../App.styles';
 export default function RegisterPage({ login, user }) {
   const navigate = useNavigate();
 
-  // Три стейта для трех инпутов
   const [nameValue, setNameValue] = useState('');
   const [loginValue, setLoginValue] = useState('');
   const [passwordValue, setPasswordValue] = useState('');
   
   const [error, setError] = useState(null);
+  const [passwordFieldError, setPasswordFieldError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      navigate('/');
-    }
+    if (user) navigate('/');
   }, [user, navigate]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Блокируем перезагрузку страницы браузером
+    e.preventDefault();
     setError(null);
 
-    // 1. Валидация на заполненность
     if (!nameValue.trim() || !loginValue.trim() || !passwordValue.trim()) {
       setError('Заполните все поля');
       return;
     }
 
-    // 2. Валидация длины пароля
     if (passwordValue.length < 4) {
-      setError('Пароль должен быть не менее 4 символов');
+      setPasswordFieldError('Пароль должен быть не менее 4 символов');
       return;
     }
 
@@ -53,13 +49,13 @@ export default function RegisterPage({ login, user }) {
     }
   };
 
-  const isButtonDisabled = isLoading || !!error;
+  // Кнопка серая, если поля пусты или пароль заведомо короткий
+  const isButtonDisabled = isLoading || !nameValue.trim() || !loginValue.trim() || passwordValue.length < 4;
 
   return (
     <S.AuthContainer>
       <S.AuthCard>
         <S.AuthTitle>Регистрация</S.AuthTitle>
-        {/* ВАЖНО: Проверьте, что handleSubmit привязан к onSubmit формы */}
         <S.Form onSubmit={handleSubmit}>
           <S.FormGroup>
             <S.Input 
@@ -69,7 +65,7 @@ export default function RegisterPage({ login, user }) {
               $isError={!!error}
               onChange={(e) => {
                 setNameValue(e.target.value);
-                if (error) setError(null); // Стираем ошибку, когда пользователь начинает писать
+                if (error) setError(null);
               }}
               disabled={isLoading}
             />
@@ -94,18 +90,20 @@ export default function RegisterPage({ login, user }) {
               type="password" 
               placeholder="Пароль" 
               value={passwordValue}
-              $isError={!!error}
+              $isError={!!error || !!passwordFieldError}
               onChange={(e) => {
                 setPasswordValue(e.target.value);
                 if (error) setError(null);
+                if (passwordFieldError) setPasswordFieldError(null);
               }}
               disabled={isLoading}
             />
+            {passwordFieldError && <S.FieldError>{passwordFieldError}</S.FieldError>}
           </S.FormGroup>
 
           {error && (
             <S.ErrorMessage>
-              Упс! {error}. Введите данные корректно и повторите попытку.
+              {error}
             </S.ErrorMessage>
           )}
 

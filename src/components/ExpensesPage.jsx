@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getTransactions, createTransaction, deleteTransaction } from '../services/transactions';
 import * as S from '../App.styles';
+import axios from 'axios'
 
 import bagIcon from '../assets/bag.svg';
 import carIcon from '../assets/car.svg';
@@ -15,9 +16,9 @@ const CATEGORY_MAP = {
   'Еда': 'food',
   'Транспорт': 'transport',
   'Жилье': 'housing',
-  'Развлечения': 'entertainment',
+  'Развлечения': 'joy',
   'Образование': 'education',
-  'Другое': 'other'
+  'Другое': 'others'
 };
 
 // Обратная карта для вывода в таблице
@@ -25,34 +26,59 @@ const REVERSE_CATEGORY_MAP = {
   'food': 'Еда',
   'transport': 'Транспорт',
   'housing': 'Жилье',
-  'entertainment': 'Развлечения',
+  'joy': 'Развлечения',
   'education': 'Образование',
-  'other': 'Другое'
+  'others': 'Другое'
 };
+
+const categories = [
+  { name: 'Еда', icon: <img src={bagIcon} alt="" /> },
+  { name: 'Транспорт', icon: <img src={carIcon} alt="" /> },
+  { name: 'Жилье', icon: <img src={houseIcon} alt="" /> },
+  { name: 'Развлечения', icon: <img src={gameboyIcon} alt="" /> },
+  { name: 'Образование', icon: <img src={teacherIcon} alt="" /> },
+  { name: 'Другое', icon: <img src={vectorIcon} alt="" /> },
+];
 
 export default function ExpensesPage() {
   // Динамический стейт для транзакций с бэкенда
   const [transactions, setTransactions] = useState([]);
-  
+
   // Стейты формы
-  const [activeCategory, setActiveCategory] = useState('Еда');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
   const [amount, setAmount] = useState('');
+  const [date, setDate] = useState('');
+  const [activeCategory, setActiveCategory] = useState(null);
+
+  // Хранит ID транзакции, которую пользователь ХОЧЕТ удалить
+  const [transactionToDelete, setTransactionToDelete] = useState(null);
 
   // Индикаторы загрузки и ошибок
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Список категорий для кнопок
-  const categories = [
-    { name: 'Еда', icon: <img src={bagIcon} alt="" /> },
-    { name: 'Транспорт', icon: <img src={carIcon} alt="" /> },
-    { name: 'Жилье', icon: <img src={houseIcon} alt="" /> },
-    { name: 'Развлечения', icon: <img src={gameboyIcon} alt="" /> },
-    { name: 'Образование', icon: <img src={teacherIcon} alt="" /> },
-    { name: 'Другое', icon: <img src={vectorIcon} alt="" /> },
-  ];
+  // Стейт ошибок валидации
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Динамическая валидация ДАТЫ на лету
+  const validateDateDynamic = (value) => {
+    const cleanDate = value.trim();
+    const validDatePattern = /^\d+[\s\.\-\/]+\d+[\s\.\-\/]+\d+$/;
+    
+    if (!cleanDate || !validDatePattern.test(cleanDate)) {
+      return true; // Есть ошибка
+    }
+    return false; // Ошибки нет
+  };
+
+  // Динамическая валидация СУММЫ на лету
+  const validateAmountDynamic = (value) => {
+    const cleanAmount = value.trim();
+    if (!cleanAmount || isNaN(Number(cleanAmount)) || Number(cleanAmount) <= 0) {
+      return true; // Есть ошибка
+    }
+    return false; // Ошибки нет
+  };
 
   // 1. Загрузка списка транзакций при открытии страницы
   const loadTransactions = async () => {
@@ -76,30 +102,63 @@ export default function ExpensesPage() {
     e.preventDefault();
     setError(null);
 
-    if (!description.trim() || !amount.trim() || !date.trim()) {
-      alert('Пожалуйста, заполните все поля формы');
+    // Финальная проверка перед отправкой на сервер
+    const errors = {};
+    if (!description.trim()) errors.description = true;
+    if (!activeCategory) errors.category = true;
+    if (validateAmountDynamic(amount)) errors.amount = true;
+    if (validateDateDynamic(date)) errors.date = true;
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
     try {
+    setIsLoading(true);
+
+    await createTransaction({
+      description: description.trim(),
+      amount: Number(amount),
+      category: CATEGORY_MAP[activeCategory],
+      date: date.trim()
+    });
+
+    // Сброс формы при успешном добавлении
+    setDescription('');
+    setAmount('');
+    setDate('');
+    setActiveCategory(null);
+    setFieldErrors({});
+    
+    // Перезагружаем список транзакций в таблице
+    await loadTransactions();
+
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setIsLoading(false);
+  }
+  };
+
+  // Кнопка заблокирована, если идет загрузка или в форме ПРЯМО СЕЙЧАС есть ошибки/пустота
+  const isAddDisabled = 
+    isLoading || 
+    !description.trim() || 
+    !date.trim() || 
+    !amount.trim() || 
+    !activeCategory ||
+    validateDateDynamic(date) ||
+    validateAmountDynamic(amount);
+
+  // 3. Удаление транзакции
+  const handleDelete = async (id) => {
+    if (!window.confirm('Вы уверены, что хотите удалить эту транзакцию?')) return;
+    
+    try {
       setIsLoading(true);
-      
-      // Отправляем трансакцию на бэкенд, переводя категорию на английский
-      await createTransaction({
-        description,
-        amount: Number(amount),
-        category: CATEGORY_MAP[activeCategory],
-        date
-      });
-
-      // Сбрасываем форму
-      setDescription('');
-      setAmount('');
-      setDate('');
-      setActiveCategory('Еда');
-
-      // Перезагружаем список, чтобы увидеть новую запись
-      await loadTransactions();
+      await deleteTransaction(id);
+      await loadTransactions(); // Обновляем таблицу
     } catch (err) {
       setError(err.message);
     } finally {
@@ -107,9 +166,22 @@ export default function ExpensesPage() {
     }
   };
 
-  // 3. Удаление транзакции
-  const handleDelete = async (id) => {
-    if (!window.confirm('Вы уверены, что хотите удалить эту транзакцию?')) return;
+   // 1. Открытие модалки при клике на иконку
+  const openDeleteModal = (id) => {
+    setTransactionToDelete(id);
+  };
+
+  // 2. Закрытие модалки при отмене
+  const closeDeleteModal = () => {
+    setTransactionToDelete(null);
+  };
+
+  // 3. Подтвержденное удаление из кастомного окна
+  const confirmDelete = async () => {
+    if (!transactionToDelete) return;
+    
+    const id = transactionToDelete;
+    closeDeleteModal(); // Сразу закрываем окно
     
     try {
       setIsLoading(true);
@@ -160,7 +232,8 @@ export default function ExpensesPage() {
                         {item.amount.toLocaleString()} ₽
                       </S.Td>
                       <S.Td style={{ textAlign: 'right' }}>
-                        <S.DeleteButton onClick={() => handleDelete(item.id)}>
+                        {/* Вызываем открытие модалки вместо handleDelete */}
+                        <S.DeleteButton onClick={() => openDeleteModal(item.id)}>
                           <img src={trashIcon} alt="Удалить" style={{ width: '16px' }} />
                         </S.DeleteButton>
                       </S.Td>
@@ -174,61 +247,122 @@ export default function ExpensesPage() {
 
         {/* Форма нового расхода */}
         <S.Card>
-          <S.CardTitle>Новый расход</S.CardTitle>
-          <S.Form onSubmit={handleAddTransaction}>
-            <S.FormGroup>
-              <S.Label>Описание</S.Label>
-              <S.Input 
-                type="text" 
-                placeholder="Введите описание" 
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </S.FormGroup>
+      <S.CardTitle>Новый расход</S.CardTitle>
+      <S.Form onSubmit={handleAddTransaction}>
+        
+        {/* Поле Описание */}
+        <S.FormGroup>
+          <S.Label>
+            Описание 
+            {fieldErrors.description && <S.ErrorStar>*</S.ErrorStar>}
+          </S.Label>
+          <S.Input 
+            type="text" 
+            placeholder="Введите описание" 
+            value={description}
+            $isError={fieldErrors.description}
+            onChange={(e) => {
+              const val = e.target.value;
+              setDescription(val);
+              // Если поле заполнили — мгновенно убираем ошибку контура
+              setFieldErrors(prev => ({ ...prev, description: !val.trim() }));
+            }}
+            disabled={isLoading}
+          />
+        </S.FormGroup>
 
-            <S.FormGroup>
-              <S.Label>Категория</S.Label>
-              <S.CategoryGrid>
-                {categories.map((cat) => (
-                  <S.CategoryButton
-                    key={cat.name}
-                    type="button"
-                    $active={activeCategory === cat.name}
-                    onClick={() => setActiveCategory(cat.name)}
-                  >
-                    {cat.icon}
-                    {cat.name}
-                  </S.CategoryButton>
-                ))}
-              </S.CategoryGrid>
-            </S.FormGroup>
+        {/* Поле Категория */}
+        <S.FormGroup>
+          <S.Label>
+            Категория 
+            {(!activeCategory || fieldErrors.category) && <S.ErrorStar>*</S.ErrorStar>}
+          </S.Label>
+          <S.CategoryGrid $isError={!activeCategory && fieldErrors.category}>
+            {categories.map((cat) => (
+              <S.CategoryButton
+                key={cat.name}
+                type="button"
+                $active={activeCategory === cat.name}
+                onClick={() => {
+                  setActiveCategory(cat.name);
+                  setFieldErrors(prev => ({ ...prev, category: false }));
+                }}
+              >
+                {cat.icon}
+                {cat.name}
+              </S.CategoryButton>
+            ))}
+          </S.CategoryGrid>
+        </S.FormGroup>
 
-            <S.FormGroup>
-              <S.Label>Дата</S.Label>
-              <S.Input 
-                type="text" 
-                placeholder="Например, 6-1-2026" 
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </S.FormGroup>
+        {/* Поле Дата */}
+        <S.FormGroup>
+          <S.Label>
+            Дата 
+            {fieldErrors.date && <S.ErrorStar>*</S.ErrorStar>}
+          </S.Label>
+          <S.Input 
+            type="text" 
+            placeholder="Например, 6-3-2026" 
+            value={date}
+            $isError={fieldErrors.date}
+            onChange={(e) => {
+              const val = e.target.value;
+              setDate(val);
+              // Динамическая проверка регулярным выражением прямо во время ввода!
+              setFieldErrors(prev => ({ ...prev, date: validateDateDynamic(val) }));
+            }}
+            disabled={isLoading}
+          />
+        </S.FormGroup>
 
-            <S.FormGroup>
-              <S.Label>Сумма</S.Label>
-              <S.Input 
-                type="number" 
-                placeholder="Введите сумму (например, 500)" 
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
-            </S.FormGroup>
+        {/* Поле Сумма */}
+        <S.FormGroup>
+          <S.Label>
+            Сумма 
+            {fieldErrors.amount && <S.ErrorStar>*</S.ErrorStar>}
+          </S.Label>
+          <S.Input 
+            type="text" 
+            placeholder="Введите сумму" 
+            value={amount}
+            $isError={fieldErrors.amount}
+            onChange={(e) => {
+              const val = e.target.value;
+              setAmount(val);
+              // Динамическая проверка числа прямо во время ввода!
+              setFieldErrors(prev => ({ ...prev, amount: validateAmountDynamic(val) }));
+            }}
+            disabled={isLoading}
+          />
+        </S.FormGroup>
 
-            <S.SubmitButton type="submit" disabled={isLoading}>
-              {isLoading ? 'Добавление...' : 'Добавить новый расход'}
-            </S.SubmitButton>
-          </S.Form>
-        </S.Card>
+        {error && <S.ErrorMessage>Ошибка сервера: {error}</S.ErrorMessage>}
+
+        <S.SubmitButton type="submit" disabled={isAddDisabled}>
+          {isLoading ? 'Добавление...' : 'Добавить новый расход'}
+        </S.SubmitButton>
+      </S.Form>
+    </S.Card>
       </S.ContentGrid>
+
+      {/* КАСТОМНОЕ МОДАЛЬНОЕ ОКНО УДАЛЕНИЯ */}
+      {transactionToDelete && (
+        <S.ModalBackdrop onClick={closeDeleteModal}>
+          {/* stopPropagation не дает закрыться окну, если кликнули по самой белой карточке */}
+          <S.ModalBox onClick={(e) => e.stopPropagation()}>
+            <S.ModalTitle>Вы уверены, что хотите удалить эту транзакцию?</S.ModalTitle>
+            <S.ModalActions>
+              <S.ModalButton onClick={closeDeleteModal}>
+                Отмена
+              </S.ModalButton>
+              <S.ModalButton $danger onClick={confirmDelete}>
+                Удалить
+              </S.ModalButton>
+            </S.ModalActions>
+          </S.ModalBox>
+        </S.ModalBackdrop>
+      )}
     </>
   );
 }
