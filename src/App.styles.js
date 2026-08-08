@@ -19,6 +19,14 @@ export const Header = styled.header`
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    align-items: center; 
+    justify-content: center;
+  }
 `;
 
 export const Logo = styled.div`
@@ -72,6 +80,13 @@ export const Main = styled.main`
   margin: 0 auto;
   padding: 32px;
   width: 100%;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 `;
 
 export const Title = styled.h1`
@@ -101,6 +116,11 @@ export const AnalysisGrid = styled(ContentGrid)`
   @media (min-width: 1024px) {
     grid-template-columns: 379px 1fr;
   }
+
+  @media (max-width: 1023px) {
+    justify-content: center;
+    justify-items: center;
+  }
 `;
 
 export const Card = styled.div`
@@ -118,6 +138,13 @@ export const AnalysisCard = styled(Card)`
   height: 540px;
   padding: 32px 24px;
   box-sizing: border-box;
+
+  @media (max-width: 1023px) {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    padding: 24px 16px;
+  }
 `;
 
 export const CardTitle = styled.h2`
@@ -134,7 +161,8 @@ export const TableWrapper = styled.div`
   padding-right: 4px;
 
   &::-webkit-scrollbar {
-    width: 4px; 
+    width: 4px;
+    height: 4px; 
   }
   &::-webkit-scrollbar-track {
     background: transparent;
@@ -149,6 +177,10 @@ export const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+
+  @media (max-width: 640px) {
+    min-width: 500px; 
+  }
 `;
 
 export const Th = styled.th`
@@ -390,6 +422,12 @@ export const ChartContainer = styled.div`
   margin-top: auto;
   padding-bottom: 24px;
   width: 100%;
+  gap: 32px;
+
+  @media (max-width: 480px) {
+    height: 220px;
+    gap: 12px;
+  }
 `;
 
 export const ChartColumnWrapper = styled.div`
@@ -399,6 +437,7 @@ export const ChartColumnWrapper = styled.div`
   flex: 1;
   height: 100%;
   justify-content: flex-end;
+  min-width: 0;
 `;
 
 export const ChartBar = styled.div`
@@ -412,6 +451,10 @@ export const ChartBar = styled.div`
   justify-content: center;
   align-items: flex-start;
   transition: height 0.3s ease-in-out;
+
+  @media (max-width: 768px) {
+    max-width: 44px;
+  }
 `;
 
 export const ChartBarLabel = styled.span`
@@ -429,9 +472,13 @@ export const ChartCategoryName = styled.span`
   color: #6b7280;
   margin-top: 16px;
   display: block;
+
+   @media (max-width: 480px) {
+    font-size: 10px;
+  }
 `;
 
-// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ (ИСПРАВЛЕННЫЕ)  --
+// --- СТИЛИ ДЛЯ СТРАНИЦ АВТОРИЗАЦИИ  --
 export const AuthContainer = styled.div`
   min-height: 100vh;
   display: flex;
